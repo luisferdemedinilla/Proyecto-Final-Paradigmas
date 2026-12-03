@@ -34,7 +34,7 @@ public sealed class CreatorScreen : MonoBehaviour
         board = new CreatorBoard(pieces);
         int number = 1;
         nameInput.text = "juego" + number;  //name by defect
-        while(File.Exists(SavePath))  //If it already exists then we choose another number
+        while(File.Exists(GetSavePath()))  //If it already exists then we choose another number
         {
             number++;
             nameInput.text = "juego" + number;
@@ -55,7 +55,7 @@ public sealed class CreatorScreen : MonoBehaviour
 
     public string GetSavePath()
     {
-        string name = "Creator-" + SafeName(GetLevelName()) + ".json";  //we create a route where we are saving our game
+        string name = "Creator-" + GetLevelName() + ".json";  //we create a route where we are saving our game
 
         string route = Path.Combine(Application.persistentDataPath, name);
 
@@ -159,17 +159,17 @@ public sealed class CreatorScreen : MonoBehaviour
     {
         try
         {
-            nameInput.text = LevelName;
-            var data = board.Export(); data.name = LevelName;
+            nameInput.text = GetLevelName();
+            var data = board.Export(); data.name = GetLevelName();
             Directory.CreateDirectory(Application.persistentDataPath);
             // Replace only after the complete JSON has been written successfully.
-            string temporaryPath = SavePath + ".tmp";
+            string temporaryPath = GetSavePath() + ".tmp";
             File.WriteAllText(temporaryPath, JsonUtility.ToJson(data, true));
-            if (File.Exists(SavePath)) File.Replace(temporaryPath, SavePath, SavePath + ".bak");
-            else File.Move(temporaryPath, SavePath);
+            if (File.Exists(GetSavePath())) File.Replace(temporaryPath, GetSavePath(), GetSavePath() + ".bak");
+            else File.Move(temporaryPath, GetSavePath());
             saveButton.GetComponentInChildren<TextMeshProUGUI>().text = "Guardado";
-            storageStatus.text = "Guardado: " + LevelName;
-            Debug.Log("Nivel guardado en: " + SavePath);
+            storageStatus.text = "Guardado: " + GetLevelName();
+            Debug.Log("Nivel guardado en: " + GetSavePath());
         }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
         { saveButton.GetComponentInChildren<TextMeshProUGUI>().text = "Error al guardar"; storageStatus.text = "No se pudo guardar el nivel."; Debug.LogWarning(ex.Message); }
@@ -180,16 +180,16 @@ public sealed class CreatorScreen : MonoBehaviour
     {
         try
         {
-            if (!File.Exists(SavePath))
+            if (!File.Exists(GetSavePath()))
             { storageStatus.text = "No hay un nivel guardado con ese nombre."; return; }
-            var data = ReadLevel(File.ReadAllText(SavePath));
+            var data = ReadLevel(File.ReadAllText(GetSavePath()));
             if (!board.Load(data))
             { storageStatus.text = "El archivo no contiene un nivel compatible."; return; }
             // Keep the requested name so subsequent saves use the same file.
-            nameInput.text = LevelName;
+            nameInput.text = GetLevelName();
             erasing = false;
             Refresh();
-            storageStatus.text = "Cargado: " + LevelName;
+            storageStatus.text = "Cargado: " + GetLevelName();
         }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)
         { storageStatus.text = "No se pudo cargar el nivel."; Debug.LogWarning(ex.Message); }

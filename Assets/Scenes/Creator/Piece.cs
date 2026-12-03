@@ -12,5 +12,6 @@ public class Piece
     [UnityEngine.Serialization.FormerlySerializedAs("prefab")]
     public GameObject gameObject;
     [UnityEngine.Serialization.FormerlySerializedAs("thumbnail")]
-    public Texture2D image;  
+    public Texture2D image;
+    public bool is_contaiable; //if it can be contained inside the ? block
 }

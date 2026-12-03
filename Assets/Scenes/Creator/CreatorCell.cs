@@ -1,24 +1,47 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
-public sealed class CreatorCell : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler
+public class CreatorCell : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler
 {
     public CreatorScreen screen;
-    public int x, y;
-    public UnityEngine.UI.RawImage icon;
-    public UnityEngine.UI.Image background;
-    public TMPro.TextMeshProUGUI badge;
+    public int x;  //columns
+    public int y; //rows
+    public RawImage icon;
+    public Image background;  //so we can hace chapes and the background at the same time
+    public TextMeshProUGUI badge;
 
-    public void OnPointerDown(PointerEventData e)
+    public void OnPointerDown(PointerEventData evento)  //it sees if we press the mouse
     {
-        if (e.button == PointerEventData.InputButton.Left || e.button == PointerEventData.InputButton.Right)
-            screen.Paint(x, y, e.button == PointerEventData.InputButton.Right);
+        if (evento.button == PointerEventData.InputButton.Left) //if we click left then we add the block
+        {
+            screen.Paint(x, y, false);
+         }
+         else if (evento.button == PointerEventData.InputButton.Right)   //if we click rigth we eliminate whatever there was on that position
+        {
+            screen.Paint(x, y, true);
+        }
     }
-    public void OnPointerEnter(PointerEventData e)
+
+    public void OnPointerEnter(PointerEventData evento)  //if we keep pressed it keeps painting or eliminating until released
     {
-        var mouse = UnityEngine.InputSystem.Mouse.current;
-        if (mouse != null && (mouse.leftButton.isPressed || mouse.rightButton.isPressed))
-            screen.Paint(x, y, mouse.rightButton.isPressed);
+        Mouse mouse = Mouse.current;
+
+        if (mouse == null)  //we check for existing mouse
+        {
+            return;
+        }
+
+        if (mouse.rightButton.isPressed)  //we continue to paint
+        {
+            screen.Paint(x, y, true);
+        }
+        else if (mouse.leftButton.isPressed)
+        {
+            screen.Paint(x, y, false);
+        }
     }
 }
 

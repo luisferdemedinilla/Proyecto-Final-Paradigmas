@@ -89,7 +89,7 @@ public class CreatorBoard
         
     }
 
-    private static bool Inside(int x, int y)  //stating the limits of the game
+    public static bool Inside(int x, int y)  //stating the limits of the game
     {
         return x >= 0 && x < Columns && y >= 0 && y < Rows;
     }

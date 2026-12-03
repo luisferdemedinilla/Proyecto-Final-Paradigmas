@@ -5,9 +5,10 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 
-[DisallowMultipleComponent]
+
 public sealed class CreatorScreen : MonoBehaviour
 {
     public List<Piece> pieces = new List<Piece>();
@@ -17,8 +18,9 @@ public sealed class CreatorScreen : MonoBehaviour
     public string initialDesign;
     [SerializeField] RectTransform canvasRoot;
     [SerializeField] List<CreatorCell> cells = new List<CreatorCell>();
-    [SerializeField] List<UnityEngine.UI.Button> cards = new List<UnityEngine.UI.Button>();
-    [SerializeField] UnityEngine.UI.Button eraseButton, saveButton;
+    [SerializeField] List<Button> cards = new List<Button>();
+    [SerializeField] Button eraseButton;
+    [SerializeField] Button saveButton;
     [SerializeField] TMP_InputField nameInput;
     CreatorBoard board;
     Piece selected;
@@ -27,22 +29,46 @@ public sealed class CreatorScreen : MonoBehaviour
     TextMeshProUGUI storageStatus;
     public CreatorBoard Board => board;
     public GameObject CanvasObject => canvasRoot.gameObject;
-    public void NewLevel()
+    public void NewLevel()  //Creating a new level
     {
         board = new CreatorBoard(pieces);
-        nameInput.text = "juego1";
-        for (int i = 1; File.Exists(SavePath); i++) nameInput.text = "juego" + (i + 1);
+        int number = 1;
+        nameInput.text = "juego" + number;  //name by defect
+        while(File.Exists(SavePath))  //If it already exists then we choose another number
+        {
+            number++;
+            nameInput.text = "juego" + number;
+        }
         erasing = false;
-        Refresh();
+        Refresh();  //so our current board is empty
     }
-    public string LevelName => string.IsNullOrWhiteSpace(nameInput.text) ? "juego1" : nameInput.text.Trim();
-    public string SavePath => Path.Combine(Application.persistentDataPath, "Creator-" + SafeName(LevelName) + ".json");
-    static string SafeName(string value) => System.Text.RegularExpressions.Regex.Replace(value, @"[^\p{L}\p{N} _-]", "_");
+    
+    public string GetLevelName()
+    {
+        if (string.IsNullOrWhiteSpace(nameInput.text))
+        {
+            return "juego1";
+        }
 
-    void Awake()
+        return nameInput.text.Trim();  //we take away spaces at the beginning and end
+    }
+
+    public string GetSavePath()
+    {
+        string name = "Creator-" + SafeName(GetLevelName()) + ".json";  //we create a route where we are saving our game
+
+        string route = Path.Combine(Application.persistentDataPath, name);
+
+        return route;
+    }
+
+    private void Awake()  //it inicializes a component when needed
     {
         InitializeModel();
-        if (canvasRoot == null) BuildUI();
+        if (canvasRoot == null)
+        {
+            BuildUI();
+        }
         EnsureExtrasUI();
         EnsureGridLines();
         EnsureStorageUI();

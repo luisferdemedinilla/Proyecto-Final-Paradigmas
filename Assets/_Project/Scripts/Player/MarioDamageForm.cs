@@ -28,10 +28,11 @@ public sealed class MarioDamageForm : MonoBehaviour
     [SerializeField] float smallRadius;
     [SerializeField, Min(0)] float hitInvulnerability = 1f;
     Animator animator;
+    MarioPlayerController player;
     Vector3 smallPelvisRestPosition;
     Vector3 largeModelScale;
     float invulnerableUntil;
-    public bool IsSmall { get; private set; }
+    public bool IsSmall => player != null && player.IsSmall;
     public bool IsInvulnerable => Time.time < invulnerableUntil;
     public float SmallHeight => smallHeight;
     public float SmallRadius => smallRadius;
@@ -39,6 +40,7 @@ public sealed class MarioDamageForm : MonoBehaviour
     void Awake()
     {
         animator = GetComponent<Animator>();
+        player = GetComponent<MarioPlayerController>();
         if (scaledModel != null)
         {
             largeModelScale = scaledModel.localScale;
@@ -49,22 +51,10 @@ public sealed class MarioDamageForm : MonoBehaviour
         }
     }
 
-    public bool AbsorbHit()
+    internal void ShowSmallForm()
     {
-        if (IsInvulnerable)
-        {
-            return true;
-        }
-
-        if (IsSmall)
-        {
-            return false;
-        }
-
         SetSmall(true);
-        ProtectAfterHit();
         animator.Play("ShrinkHit", BaseAnimationLayer, 0f);
-        return true;
     }
 
     public void ProtectAfterHit()
@@ -72,15 +62,18 @@ public sealed class MarioDamageForm : MonoBehaviour
         invulnerableUntil = Time.time + hitInvulnerability;
     }
 
-    public void RestoreLargeForm()
+    internal void ShowLargeForm()
     {
         SetSmall(false);
+    }
+
+    internal void ClearProtection()
+    {
         invulnerableUntil = 0f;
     }
 
     void SetSmall(bool value)
     {
-        IsSmall = value;
         if (scaledModel != null)
         {
             scaledModel.localScale = largeModelScale * (value ? smallScaleFactor : 1f);

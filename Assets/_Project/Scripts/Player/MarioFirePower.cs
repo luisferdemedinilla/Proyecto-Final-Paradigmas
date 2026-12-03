@@ -26,7 +26,7 @@ public sealed class MarioFirePower : MonoBehaviour
     int throwLayer;
     MaterialPropertyBlock fireAppearance;
     float nextShotTime;
-    public bool IsFire { get; private set; }
+    public bool IsFire => player != null && player.CanShoot;
 
     void Awake()
     {
@@ -40,8 +40,12 @@ public sealed class MarioFirePower : MonoBehaviour
 
     public void EnableFireForm(FireFlower flower)
     {
-        SetFireForm(true);
-        if (!collectedFlowers.Contains(flower))
+        player.TryGainFirePower(flower);
+    }
+
+    internal void RegisterFlower(FireFlower flower)
+    {
+        if (flower != null && !collectedFlowers.Contains(flower))
         {
             collectedFlowers.Add(flower);
         }
@@ -84,15 +88,12 @@ public sealed class MarioFirePower : MonoBehaviour
 
     public void LoseFireForm()
     {
-        SetFireForm(false);
+        player.RemoveFirePower();
     }
 
     public void ResetPower()
     {
-        if (IsFire)
-        {
-            SetFireForm(false);
-        }
+        player.RemoveFirePower();
 
         foreach (FireFlower flower in collectedFlowers)
         {
@@ -115,9 +116,8 @@ public sealed class MarioFirePower : MonoBehaviour
         nextShotTime = 0f;
     }
 
-    void SetFireForm(bool value)
+    internal void SetFireAppearance(bool value)
     {
-        IsFire = value;
         if (!value && throwLayer >= 0 && animator.runtimeAnimatorController != null)
         {
             animator.SetLayerWeight(throwLayer, 0f);

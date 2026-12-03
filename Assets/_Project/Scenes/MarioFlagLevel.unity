@@ -1727,7 +1727,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f7bd67c25cfc3c43af08f5424305bbd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlagLevelController
-  player: {fileID: 551869497}
+  player: {fileID: 877550487}
   coin: {fileID: 1973111927}
   goal: {fileID: 257418449}
   resultPanel: {fileID: 1708515216}
@@ -1762,7 +1762,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 551869496}
   - {fileID: 1047701442}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -2080,87 +2079,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
   m_Asset: {fileID: 69095913}
   m_ActionId: 24908448-c609-4bc3-a128-ea258674378a
---- !u!1001 &551869495
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 407232467}
-    m_Modifications:
-    - target: {fileID: 1957302976344249471, guid: e2e7365de0c9c5c49a3c9b9f7c8ee1ba, type: 3}
-      propertyPath: m_Name
-      value: Mario
-      objectReference: {fileID: 0}
-    - target: {fileID: 4715246373219622996, guid: e2e7365de0c9c5c49a3c9b9f7c8ee1ba, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4715246373219622996, guid: e2e7365de0c9c5c49a3c9b9f7c8ee1ba, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.15
-      objectReference: {fileID: 0}
-    - target: {fileID: 4715246373219622996, guid: e2e7365de0c9c5c49a3c9b9f7c8ee1ba, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4715246373219622996, guid: e2e7365de0c9c5c49a3c9b9f7c8ee1ba, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4715246373219622996, guid: e2e7365de0c9c5c49a3c9b9f7c8ee1ba, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4715246373219622996, guid: e2e7365de0c9c5c49a3c9b9f7c8ee1ba, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4715246373219622996, guid: e2e7365de0c9c5c49a3c9b9f7c8ee1ba, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4715246373219622996, guid: e2e7365de0c9c5c49a3c9b9f7c8ee1ba, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4715246373219622996, guid: e2e7365de0c9c5c49a3c9b9f7c8ee1ba, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4715246373219622996, guid: e2e7365de0c9c5c49a3c9b9f7c8ee1ba, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7262012886819923427, guid: e2e7365de0c9c5c49a3c9b9f7c8ee1ba, type: 3}
-      propertyPath: spawnPoint
-      value: 
-      objectReference: {fileID: 2078478392}
-    - target: {fileID: 7262012886819923427, guid: e2e7365de0c9c5c49a3c9b9f7c8ee1ba, type: 3}
-      propertyPath: respawnWhenFalling
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: e2e7365de0c9c5c49a3c9b9f7c8ee1ba, type: 3}
---- !u!4 &551869496 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4715246373219622996, guid: e2e7365de0c9c5c49a3c9b9f7c8ee1ba, type: 3}
-  m_PrefabInstance: {fileID: 551869495}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &551869497 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7262012886819923427, guid: e2e7365de0c9c5c49a3c9b9f7c8ee1ba, type: 3}
-  m_PrefabInstance: {fileID: 551869495}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 883886c4ff5bc9144a2b0cf2953fc3b3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MarioPlayerController
 --- !u!1 &627360194
 GameObject:
   m_ObjectHideFlags: 0
@@ -2340,6 +2258,79 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 7506297344640140829, guid: c41b47ed43bb3e94bb26a25f85a3cd8d, type: 3}
   m_PrefabInstance: {fileID: 862331259}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &877550486
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3104847858085831483, guid: 53da841efbff6ce41a1eb68a7e1a472a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.6403529
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104847858085831483, guid: 53da841efbff6ce41a1eb68a7e1a472a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.00000021002111
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104847858085831483, guid: 53da841efbff6ce41a1eb68a7e1a472a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.18175034
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104847858085831483, guid: 53da841efbff6ce41a1eb68a7e1a472a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104847858085831483, guid: 53da841efbff6ce41a1eb68a7e1a472a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104847858085831483, guid: 53da841efbff6ce41a1eb68a7e1a472a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104847858085831483, guid: 53da841efbff6ce41a1eb68a7e1a472a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104847858085831483, guid: 53da841efbff6ce41a1eb68a7e1a472a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104847858085831483, guid: 53da841efbff6ce41a1eb68a7e1a472a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104847858085831483, guid: 53da841efbff6ce41a1eb68a7e1a472a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6679562531167435321, guid: 53da841efbff6ce41a1eb68a7e1a472a, type: 3}
+      propertyPath: m_Name
+      value: LuigiPlayer
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 53da841efbff6ce41a1eb68a7e1a472a, type: 3}
+--- !u!114 &877550487 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3248862850081413794, guid: 53da841efbff6ce41a1eb68a7e1a472a, type: 3}
+  m_PrefabInstance: {fileID: 877550486}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 883886c4ff5bc9144a2b0cf2953fc3b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarioPlayerController
+--- !u!4 &877550488 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3104847858085831483, guid: 53da841efbff6ce41a1eb68a7e1a472a, type: 3}
+  m_PrefabInstance: {fileID: 877550486}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1001846575
 PrefabInstance:
@@ -2618,7 +2609,7 @@ PrefabInstance:
     - target: {fileID: 7354019079934751656, guid: c7f71da4c1d42d8409d00c114c99dbc2, type: 3}
       propertyPath: target
       value: 
-      objectReference: {fileID: 551869497}
+      objectReference: {fileID: 877550487}
     - target: {fileID: 7354019079934751656, guid: c7f71da4c1d42d8409d00c114c99dbc2, type: 3}
       propertyPath: patrolLeft
       value: 0.3
@@ -2994,7 +2985,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e1d1c575acaf2b488c38be27edfa777, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MarioFollowCamera
-  target: {fileID: 551869496}
+  target: {fileID: 877550488}
   offset: {x: 2, y: 1.8, z: -25}
   smoothTime: 0.18
   followVertical: 0
@@ -5240,3 +5231,4 @@ SceneRoots:
   - {fileID: 1401245843}
   - {fileID: 1367088123}
   - {fileID: 489731474}
+  - {fileID: 877550486}

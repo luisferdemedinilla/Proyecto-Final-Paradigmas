@@ -78,7 +78,13 @@ public sealed class MarioPlayerController : MonoBehaviour
     public float PrePhysicsVerticalSpeed {get;private set;}
     public event System.Action Damaged;
     public bool AllowManualRespawn { get; set; } = true;
-    public bool IsSmall => damageForm != null && damageForm.IsSmall;
+    public IPlayerFormState CurrentFormState { get; private set; }
+    public bool IsSmall => CurrentFormState != null && CurrentFormState.IsSmall;
+    public bool CanShoot => CurrentFormState != null && CurrentFormState.CanShoot;
+    internal NormalState NormalForm { get; private set; }
+    internal SmallState SmallForm { get; private set; }
+    internal FireState FireForm { get; private set; }
+    internal bool CanBecomeSmall => damageForm != null;
     public int Facing => facing;
     private float groundCheckDelayAfterJump = 0.12f;
     private float upwardSpeedThreshold = 0.15f;
@@ -93,37 +99,15 @@ public sealed class MarioPlayerController : MonoBehaviour
 
     public void TakeHit()
     {
-        if (firePower != null && firePower.IsFire)
-        {
-            if (damageForm == null || !damageForm.IsInvulnerable)
-            {
-                firePower.LoseFireForm();
-                damageForm?.ProtectAfterHit();
-            }
+        if (damageForm != null && damageForm.IsInvulnerable)
             return;
-        }
 
-        bool wasSmall = IsSmall;
-        if (damageForm == null || !damageForm.AbsorbHit())
-        {
-            Damaged?.Invoke();
-            return;
-        }
-
-        if (!wasSmall)
-        {
-            CancelPound();
-            ResetAirSpin();
-            SetStandingSize(damageForm.SmallHeight, damageForm.SmallRadius);
-        }
+        CurrentFormState.TakeHit();
     }
+
     public void GrowToLargeForm()
     {
-        if (!IsSmall)
-            return;
-
-        damageForm.RestoreLargeForm();
-        SetStandingSize(largeHeight, largeRadius);
+        CurrentFormState.CollectMushroom();
     }
 
     public bool TryGainFirePower(FireFlower flower)
@@ -131,9 +115,61 @@ public sealed class MarioPlayerController : MonoBehaviour
         if (firePower == null)
             return false;
 
-        GrowToLargeForm();
-        firePower.EnableFireForm(flower);
+        CurrentFormState.CollectFireFlower();
+        firePower.RegisterFlower(flower);
         return true;
+    }
+
+    internal void ChangeFormState(IPlayerFormState nextState)
+    {
+        if (CurrentFormState == nextState)
+            return;
+
+        bool wasSmall = IsSmall;
+        CurrentFormState.Exit();
+        CurrentFormState = nextState;
+        CurrentFormState.Enter();
+
+        if (wasSmall && !IsSmall)
+            damageForm.ClearProtection();
+    }
+
+    internal void ApplySmallForm()
+    {
+        CancelPound();
+        ResetAirSpin();
+        damageForm.ShowSmallForm();
+        SetStandingSize(damageForm.SmallHeight, damageForm.SmallRadius);
+    }
+
+    internal void ApplyLargeForm()
+    {
+        if (damageForm != null)
+            damageForm.ShowLargeForm();
+
+        if (standingHeight != largeHeight || capsule.radius != largeRadius)
+            SetStandingSize(largeHeight, largeRadius);
+    }
+
+    internal void SetFireAppearance(bool value)
+    {
+        firePower.SetFireAppearance(value);
+    }
+
+    internal void ProtectAfterHit()
+    {
+        damageForm?.ProtectAfterHit();
+    }
+
+    internal void NotifyDefeat()
+    {
+        Damaged?.Invoke();
+    }
+
+    internal void RemoveFirePower()
+    {
+        if (CanShoot)
+            ChangeFormState(NormalForm);
     }
 
     public void ResetToSpawn(){Respawn();}
@@ -231,6 +267,11 @@ public sealed class MarioPlayerController : MonoBehaviour
             if (parameter.name == "Jumping") supportsJumping = true;
 
         }
+
+        NormalForm = new NormalState(this);
+        SmallForm = new SmallState(this);
+        FireForm = new FireState(this);
+        CurrentFormState = NormalForm;
 
     }
 
@@ -569,11 +610,9 @@ public sealed class MarioPlayerController : MonoBehaviour
         ResetAirSpin();
         if (firePower != null)
             firePower.ResetPower();
-        if (damageForm != null)
-        {
-            damageForm.RestoreLargeForm();
-            SetStandingSize(largeHeight, largeRadius);
-        }
+        ChangeFormState(NormalForm);
+        ApplyLargeForm();
+        damageForm?.ClearProtection();
         respawnRequested=false;sustainingJump=false;IsCrouching=false;IsGrounded=false;jumpUntil=lastGrounded=-100;
         capsule.height=standingHeight;capsule.center=standingCenter;
         var point=spawnPoint==null?startPosition:spawnPoint.position;point.z=planeZ;

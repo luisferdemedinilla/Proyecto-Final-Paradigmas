@@ -95,7 +95,7 @@ public class CreatorBoard
     }
 
 
-    public bool Place(string id, int x, int y)   //it allows us to place the pieces in our screen
+    public bool Place(string id, int x, int y, QuestionBlockContent content = QuestionBlockContent.Coin)
     {
         Piece piece = optionPieces[id];
         
@@ -129,6 +129,10 @@ public class CreatorBoard
         newPlacement.pieceId = id;
         newPlacement.column = x;
         newPlacement.row = y;
+        if (piece.IsQuestionBlock())
+        {
+            newPlacement.content = content;
+        }
 
         Placements.Add(newPlacement);
 
@@ -158,6 +162,7 @@ public class CreatorBoard
             newPlacement.pieceId = placement.pieceId;
             newPlacement.column = placement.column;
             newPlacement.row = placement.row;
+            newPlacement.content = placement.content;
 
             level.placements.Add(newPlacement);
         }
@@ -182,6 +187,11 @@ public class CreatorBoard
             nueva.pieceId = placement.pieceId;
             nueva.column = placement.column;
             nueva.row = placement.row;
+            if (optionPieces.TryGetValue(placement.pieceId, out Piece piece) && piece.IsQuestionBlock()
+                && Enum.IsDefined(typeof(QuestionBlockContent), placement.content))
+            {
+                nueva.content = placement.content;
+            }
 
             Placements.Add(nueva);
         }

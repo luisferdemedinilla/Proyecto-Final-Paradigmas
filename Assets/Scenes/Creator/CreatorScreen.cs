@@ -77,7 +77,12 @@ public sealed class CreatorScreen : MonoBehaviour
         for (int i = 0; i < cards.Count; i++)
         {
             int index = i;
-            cards[i].onClick.AddListener(() => { selected = pieces[index]; erasing = false; Refresh(); });
+            cards[i].onClick.AddListener(() =>
+            {
+                selected = pieces[index];
+                erasing = false;
+                Refresh();
+            });
         }
         Refresh();
         if (GetComponent<CreatorGameFlow>() == null) gameObject.AddComponent<CreatorGameFlow>();
@@ -140,8 +145,15 @@ public sealed class CreatorScreen : MonoBehaviour
 
     public void Paint(int x, int y, bool rightClick)
     {
-        if (rightClick || erasing) board.Erase(x, y);
-        else if (selected != null) board.Place(selected.id, x, y);
+        if (rightClick || erasing)
+        {
+            board.Erase(x, y);
+        }
+        else if (selected != null)
+        {
+            board.Place(selected.id, x, y);
+        }
+
         Refresh();
     }
 

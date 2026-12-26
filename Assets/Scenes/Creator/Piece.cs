@@ -14,4 +14,9 @@ public class Piece
     [UnityEngine.Serialization.FormerlySerializedAs("thumbnail")]
     public Texture2D image;
     public bool is_contaiable; //if it can be contained inside the ? block
+
+    public bool IsQuestionBlock()
+    {
+        return category == Category.Blocks && gameObject != null && gameObject.GetComponent<QuestionBlock>() != null;
+    }
 }

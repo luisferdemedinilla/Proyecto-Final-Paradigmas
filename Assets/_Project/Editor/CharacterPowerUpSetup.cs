@@ -31,11 +31,8 @@ public static class CharacterPowerUpSetup
         {
             Transform model = root.transform.Find("Visual/Model");
             CapsuleCollider capsule = root.GetComponent<CapsuleCollider>();
-            MarioDamageForm damage = root.GetComponent<MarioDamageForm>();
-            if (damage == null)
-                damage = root.AddComponent<MarioDamageForm>();
-
-            SerializedObject damageSettings = new SerializedObject(damage);
+            MarioPlayerController player = root.GetComponent<MarioPlayerController>();
+            SerializedObject damageSettings = new SerializedObject(player);
             damageSettings.FindProperty("scaledModel").objectReferenceValue = model;
             damageSettings.FindProperty("smallScaleFactor").floatValue = SmallHeightFactor;
             damageSettings.FindProperty("smallHeight").floatValue = capsule.height * SmallHeightFactor;
@@ -56,11 +53,7 @@ public static class CharacterPowerUpSetup
             if (bodyRenderers.Length == 0)
                 throw new InvalidOperationException("No body renderers found for " + character);
 
-            MarioFirePower fire = root.GetComponent<MarioFirePower>();
-            if (fire == null)
-                fire = root.AddComponent<MarioFirePower>();
-
-            SerializedObject fireSettings = new SerializedObject(fire);
+            SerializedObject fireSettings = new SerializedObject(player);
             fireSettings.FindProperty("fireTexture").objectReferenceValue = fireTexture;
             fireSettings.FindProperty("fireballPrefab").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Items/Gameplay/Fireball.prefab")

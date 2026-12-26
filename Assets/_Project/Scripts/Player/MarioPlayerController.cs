@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -50,11 +52,45 @@ public sealed class MarioPlayerController : MonoBehaviour
     [SerializeField] bool respawnWhenFalling=true;
     [SerializeField] float respawnBelowY=-10f;
 
+    [Header("Forma pequeña")]
+    [SerializeField] internal Transform scaledModel;
+    [SerializeField, Range(0.1f, 1f)] internal float smallScaleFactor = 0.67f;
+    [SerializeField] internal Transform smallModel;
+    [SerializeField] internal Renderer[] largeRenderers = Array.Empty<Renderer>();
+    [SerializeField] internal BoneBinding[] bones = Array.Empty<BoneBinding>();
+    [SerializeField] internal Transform largePelvis;
+    [SerializeField] internal Transform smallPelvis;
+    [SerializeField] internal float largePelvisRestY;
+    [SerializeField] internal float smallPelvisUnitsPerLargeUnit;
+    [SerializeField] internal float smallHeight;
+    [SerializeField] internal float smallRadius;
+    [SerializeField, Min(0)] float hitInvulnerability = 1f;
+
+    [Header("Forma de fuego")]
+    [SerializeField] internal Key fireKey = Key.E;
+    [SerializeField, Min(0)] internal float fireCooldown = 0.2f;
+    [SerializeField] internal Fireball fireballPrefab;
+    [SerializeField] internal Renderer[] fireRenderers = Array.Empty<Renderer>();
+    [SerializeField] internal Texture fireTexture;
+
+    [Serializable]
+    internal struct BoneBinding
+    {
+        public Transform source;
+        public Transform destination;
+        public Quaternion rotationOffset;
+    }
+
+    internal Vector3 largeModelScale;
+    internal Vector3 smallPelvisRestPosition;
+    internal float nextShotTime;
+    internal readonly List<Fireball> fireballs = new List<Fireball>();
+    readonly List<FireFlower> collectedFlowers = new List<FireFlower>();
+    float invulnerableUntil;
+
     Rigidbody body;
     CapsuleCollider capsule;
     Animator animator;
-    MarioDamageForm damageForm;
-    MarioFirePower firePower;
     float largeHeight,largeRadius;
     readonly RaycastHit[] groundHits=new RaycastHit[16];
     readonly Collider[] ceilingHits=new Collider[16];
@@ -84,7 +120,12 @@ public sealed class MarioPlayerController : MonoBehaviour
     internal NormalState NormalForm { get; private set; }
     internal SmallState SmallForm { get; private set; }
     internal FireState FireForm { get; private set; }
-    internal bool CanBecomeSmall => damageForm != null;
+    internal bool CanBecomeSmall => scaledModel != null || smallModel != null;
+    internal Animator Animator => animator;
+    internal CapsuleCollider Capsule => capsule;
+    internal float LargeHeight => largeHeight;
+    internal float LargeRadius => largeRadius;
+    internal float StandingHeight => standingHeight;
     public int Facing => facing;
     private float groundCheckDelayAfterJump = 0.12f;
     private float upwardSpeedThreshold = 0.15f;
@@ -99,7 +140,7 @@ public sealed class MarioPlayerController : MonoBehaviour
 
     public void TakeHit()
     {
-        if (damageForm != null && damageForm.IsInvulnerable)
+        if (Time.time < invulnerableUntil)
             return;
 
         CurrentFormState.TakeHit();
@@ -112,11 +153,12 @@ public sealed class MarioPlayerController : MonoBehaviour
 
     public bool TryGainFirePower(FireFlower flower)
     {
-        if (firePower == null)
+        if (fireballPrefab == null || fireTexture == null)
             return false;
 
         CurrentFormState.CollectFireFlower();
-        firePower.RegisterFlower(flower);
+        if (flower != null && !collectedFlowers.Contains(flower))
+            collectedFlowers.Add(flower);
         return true;
     }
 
@@ -131,34 +173,13 @@ public sealed class MarioPlayerController : MonoBehaviour
         CurrentFormState.Enter();
 
         if (wasSmall && !IsSmall)
-            damageForm.ClearProtection();
-    }
-
-    internal void ApplySmallForm()
-    {
-        CancelPound();
-        ResetAirSpin();
-        damageForm.ShowSmallForm();
-        SetStandingSize(damageForm.SmallHeight, damageForm.SmallRadius);
-    }
-
-    internal void ApplyLargeForm()
-    {
-        if (damageForm != null)
-            damageForm.ShowLargeForm();
-
-        if (standingHeight != largeHeight || capsule.radius != largeRadius)
-            SetStandingSize(largeHeight, largeRadius);
-    }
-
-    internal void SetFireAppearance(bool value)
-    {
-        firePower.SetFireAppearance(value);
+            invulnerableUntil = 0f;
     }
 
     internal void ProtectAfterHit()
     {
-        damageForm?.ProtectAfterHit();
+        if (CanBecomeSmall)
+            invulnerableUntil = Time.time + hitInvulnerability;
     }
 
     internal void NotifyDefeat()
@@ -166,10 +187,23 @@ public sealed class MarioPlayerController : MonoBehaviour
         Damaged?.Invoke();
     }
 
-    internal void RemoveFirePower()
+    void ResetCollectedPowerUps()
     {
-        if (CanShoot)
-            ChangeFormState(NormalForm);
+        foreach (FireFlower flower in collectedFlowers)
+        {
+            if (flower != null && flower.Collected)
+                flower.ResetForLevel();
+        }
+
+        collectedFlowers.Clear();
+        foreach (Fireball fireball in fireballs)
+        {
+            if (fireball != null)
+                fireball.Despawn();
+        }
+
+        fireballs.Clear();
+        nextShotTime = 0f;
     }
 
     public void ResetToSpawn(){Respawn();}
@@ -180,7 +214,7 @@ public sealed class MarioPlayerController : MonoBehaviour
         body.linearVelocity=new Vector3(body.linearVelocity.x,speed,0);
         animator.SetBool(AirSpinId,false);if(supportsJumping)animator.SetBool("Jumping",true);animator.Play("Jump",0,0);
     }
-    void CancelPound(){poundPhase=0;poundRequested=false;if(supportsPound)animator.SetBool("GroundPounding",false);}
+    internal void CancelPound(){poundPhase=0;poundRequested=false;if(supportsPound)animator.SetBool("GroundPounding",false);}
 
     public bool IsGrounded {get;private set;}
     public bool IsCrouching {get;private set;}
@@ -203,13 +237,14 @@ public sealed class MarioPlayerController : MonoBehaviour
 
         animator=GetComponent<Animator>();
 
-        damageForm=GetComponent<MarioDamageForm>();
-
-        firePower=GetComponent<MarioFirePower>();
-
         if(visual==null) visual=transform.Find("Visual");
 
-        Transform animationRig = damageForm == null ? visual : visual.Find("Model");
+        Transform animationRig = CanBecomeSmall ? visual.Find("Model") : visual;
+
+        if (scaledModel != null)
+            largeModelScale = scaledModel.localScale;
+        else if (smallPelvis != null)
+            smallPelvisRestPosition = smallPelvis.localPosition;
 
         foreach(var bone in (animationRig==null?transform:animationRig).GetComponentsInChildren<Transform>(true))
         {
@@ -287,6 +322,7 @@ public sealed class MarioPlayerController : MonoBehaviour
 
     void Update()
     {
+        CurrentFormState.Update();
         Keyboard keyboard=Keyboard.current;
 
         //If there is not a Key pressed, then there is not any action to do
@@ -579,7 +615,11 @@ public sealed class MarioPlayerController : MonoBehaviour
     {
         // Other clips do not animate this bone: restore it on completion or interruption.
         if(!IsAirSpinning && spinRoot!=null) spinRoot.localRotation=spinRootRestRotation;
-        if(visual==null) return;
+        if(visual==null)
+        {
+            CurrentFormState.LateUpdate();
+            return;
+        }
         visual.rotation=Quaternion.Euler(0,90*facing,0);
         bool crouchPose=IsCrouching || animator.GetCurrentAnimatorStateInfo(0).IsName("Crouch") ||
             (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).IsName("Crouch"));
@@ -594,8 +634,9 @@ public sealed class MarioPlayerController : MonoBehaviour
         // Follow the evaluated pose, including transitions, rather than sinking
         // the whole character by a fixed distance before its knees have bent.
         visual.localPosition=visualRestPosition+Vector3.down*drop;
+        CurrentFormState.LateUpdate();
     }
-    void SetStandingSize(float height, float radius)
+    internal void SetStandingSize(float height, float radius)
     {
         standingCenter += Vector3.up * ((height - standingHeight) / 2f);
         standingHeight = height;
@@ -608,11 +649,10 @@ public sealed class MarioPlayerController : MonoBehaviour
     {
         CancelPound();
         ResetAirSpin();
-        if (firePower != null)
-            firePower.ResetPower();
+        ResetCollectedPowerUps();
         ChangeFormState(NormalForm);
-        ApplyLargeForm();
-        damageForm?.ClearProtection();
+        NormalForm.Enter();
+        invulnerableUntil = 0f;
         respawnRequested=false;sustainingJump=false;IsCrouching=false;IsGrounded=false;jumpUntil=lastGrounded=-100;
         capsule.height=standingHeight;capsule.center=standingCenter;
         var point=spawnPoint==null?startPosition:spawnPoint.position;point.z=planeZ;
@@ -621,7 +661,7 @@ public sealed class MarioPlayerController : MonoBehaviour
         animator.Play("Idle",0,0);
         if(visual!=null) visual.localPosition=visualRestPosition;
     }
-    void ResetAirSpin()
+    internal void ResetAirSpin()
     {
         jumpPressed=hasJumped=airSpinUsed=IsAirSpinning=false;airSpinUntil=-100;
         if(authoredAnimationRoot!=null) authoredAnimationRoot.localRotation=authoredRootRestRotation;

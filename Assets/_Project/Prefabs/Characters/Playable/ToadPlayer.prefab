@@ -13,8 +13,6 @@ GameObject:
   - component: {fileID: 7650696039831470539}
   - component: {fileID: 761054533862470363}
   - component: {fileID: 8569785805335790342}
-  - component: {fileID: 5541076905090660748}
-  - component: {fileID: 5550260078375468506}
   m_Layer: 0
   m_Name: ToadPlayer
   m_TagString: Untagged
@@ -160,18 +158,6 @@ MonoBehaviour:
   spawnPoint: {fileID: 0}
   respawnWhenFalling: 1
   respawnBelowY: -10
---- !u!114 &5541076905090660748
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5151634444676198512}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3bc2d30cd28fe3343adf137201b841b0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MarioDamageForm
   scaledModel: {fileID: 8889417992820085068}
   smallScaleFactor: 0.67
   smallModel: {fileID: 0}
@@ -184,18 +170,6 @@ MonoBehaviour:
   smallHeight: 1.0911316
   smallRadius: 0.256
   hitInvulnerability: 1
---- !u!114 &5550260078375468506
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5151634444676198512}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a08e73e37b6dffc4c9500d4feb5bdad6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MarioFirePower
   fireKey: 19
   fireCooldown: 0.2
   fireballPrefab: {fileID: 2458533206557225560, guid: 57dff0cb2b252f1408c07aa664b23314, type: 3}

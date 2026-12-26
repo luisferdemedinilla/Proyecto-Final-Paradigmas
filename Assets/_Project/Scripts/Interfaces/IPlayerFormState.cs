@@ -5,6 +5,8 @@ public interface IPlayerFormState
 
     void Enter();
     void Exit();
+    void Update();
+    void LateUpdate();
     void TakeHit();
     void CollectMushroom();
     void CollectFireFlower();

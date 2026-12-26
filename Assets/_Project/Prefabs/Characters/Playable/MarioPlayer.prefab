@@ -46,8 +46,6 @@ GameObject:
   - component: {fileID: 3791086261995394265}
   - component: {fileID: 3662439839651607041}
   - component: {fileID: 7262012886819923427}
-  - component: {fileID: 7080261345040155023}
-  - component: {fileID: 4092055503610674161}
   m_Layer: 0
   m_Name: MarioPlayer
   m_TagString: Untagged
@@ -193,18 +191,8 @@ MonoBehaviour:
   spawnPoint: {fileID: 0}
   respawnWhenFalling: 1
   respawnBelowY: -10
---- !u!114 &7080261345040155023
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1957302976344249471}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3bc2d30cd28fe3343adf137201b841b0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MarioDamageForm
+  scaledModel: {fileID: 0}
+  smallScaleFactor: 0.67
   smallModel: {fileID: 1656949659625095558}
   largeRenderers:
   - {fileID: 6074955466414199270}
@@ -309,18 +297,6 @@ MonoBehaviour:
   smallHeight: 1.164854
   smallRadius: 0.256
   hitInvulnerability: 1
---- !u!114 &4092055503610674161
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1957302976344249471}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a08e73e37b6dffc4c9500d4feb5bdad6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MarioFirePower
   fireKey: 19
   fireCooldown: 0.2
   fireballPrefab: {fileID: 2458533206557225560, guid: 57dff0cb2b252f1408c07aa664b23314, type: 3}

@@ -12,10 +12,15 @@ public sealed class NormalState : IPlayerFormState
 
     public void Enter()
     {
-        player.ApplyLargeForm();
+        if (player.StandingHeight != player.LargeHeight || player.Capsule.radius != player.LargeRadius)
+            player.SetStandingSize(player.LargeHeight, player.LargeRadius);
     }
 
     public void Exit() { }
+
+    public void Update() { }
+
+    public void LateUpdate() { }
 
     public void TakeHit()
     {

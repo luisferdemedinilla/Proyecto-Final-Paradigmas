@@ -4,15 +4,20 @@ public sealed class PatrolMovementStrategy : IMovementStrategy
     const int FacingRight = 1;
     const float PatrolTurnMargin = 0.1f;
 
+    public bool CanTurn { get; set; } = true;
+
     public void Move(EnemyController enemy)
     {
-        if (enemy.Body.position.x < enemy.PatrolLeft + PatrolTurnMargin)
-            enemy.Direction = FacingRight;
-        else if (enemy.Body.position.x > enemy.PatrolRight - PatrolTurnMargin)
-            enemy.Direction = FacingLeft;
+        if (CanTurn)
+        {
+            if (enemy.Body.position.x < enemy.PatrolLeft + PatrolTurnMargin)
+                enemy.Direction = FacingRight;
+            else if (enemy.Body.position.x > enemy.PatrolRight - PatrolTurnMargin)
+                enemy.Direction = FacingLeft;
+        }
 
         enemy.IsBlocked = !enemy.CanMove(enemy.Direction);
-        if (enemy.IsBlocked)
+        if (enemy.IsBlocked && CanTurn)
         {
             enemy.Direction = -enemy.Direction;
             enemy.IsBlocked = !enemy.CanMove(enemy.Direction);

@@ -36,10 +36,10 @@ public sealed class Fireball : MonoBehaviour
             return;
         }
 
-        GoombaEnemy goomba = collision.collider.GetComponentInParent<GoombaEnemy>();
-        if (goomba != null)
+        EnemyController enemy = collision.collider.GetComponentInParent<EnemyController>();
+        if (enemy != null)
         {
-            goomba.Defeat();
+            enemy.Defeat();
             Despawn();
             return;
         }

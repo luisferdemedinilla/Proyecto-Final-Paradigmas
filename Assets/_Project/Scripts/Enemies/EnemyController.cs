@@ -137,7 +137,12 @@ public abstract class EnemyController : MonoBehaviour, ILevelResettable
 
     internal void ApplyMovement()
     {
-        float horizontalSpeed = IsBlocked ? 0f : Direction * speed;
+        ApplyMovement(speed);
+    }
+
+    internal void ApplyMovement(float movementSpeed)
+    {
+        float horizontalSpeed = IsBlocked ? 0f : Direction * movementSpeed;
         body.linearVelocity = new Vector3(horizontalSpeed, body.linearVelocity.y, 0f);
         visual.rotation = Quaternion.Euler(0f, FacingYawDegrees * Direction, 0f);
         animator.speed = IsBlocked ? 0f : 1f;
@@ -180,7 +185,7 @@ public abstract class EnemyController : MonoBehaviour, ILevelResettable
         return true;
     }
 
-    public void Defeat()
+    public virtual void Defeat()
     {
         if (!IsDefeated)
             ChangeState(new DefeatedState());

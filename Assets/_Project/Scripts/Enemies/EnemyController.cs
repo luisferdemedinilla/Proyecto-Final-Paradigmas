@@ -61,6 +61,26 @@ public abstract class EnemyController : MonoBehaviour, ILevelResettable
 
     protected abstract void EnterInitialState();
 
+    protected virtual void OnEnable()
+    {
+        MarioPlayerController.EnemyContact += HandlePlayerContact;
+    }
+
+    protected virtual void OnDisable()
+    {
+        MarioPlayerController.EnemyContact -= HandlePlayerContact;
+    }
+
+    void HandlePlayerContact(MarioPlayerController player, EnemyController enemy, EnemyContactType contactType)
+    {
+        if (enemy != this || !isActiveAndEnabled || IsDefeated || stopped)
+            return;
+
+        OnPlayerContact(player, contactType);
+    }
+
+    protected abstract void OnPlayerContact(MarioPlayerController player, EnemyContactType contactType);
+
     public void Configure(MarioPlayerController player, float left, float right)
     {
         target = player;

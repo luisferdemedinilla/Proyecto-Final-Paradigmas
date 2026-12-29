@@ -7,6 +7,10 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody),typeof(CapsuleCollider),typeof(Animator))]
 public sealed class MarioPlayerController : MonoBehaviour
 {
+    const float MinimumStompNormalY = 0.55f;
+    const float MinimumStompDownwardSpeed = 0.1f;
+    const float StompHeightTolerance = 0.22f;
+
     [Header("Controles (teclado)")]
     [SerializeField] Key leftKey=Key.A;
     [SerializeField] Key rightKey=Key.D;
@@ -113,6 +117,7 @@ public sealed class MarioPlayerController : MonoBehaviour
     public int GroundPoundPhase => poundPhase;
     public float PrePhysicsVerticalSpeed {get;private set;}
     public event System.Action Damaged;
+    public static event Action<MarioPlayerController, EnemyController, EnemyContactType> EnemyContact;
     public bool AllowManualRespawn { get; set; } = true;
     public IPlayerFormState CurrentFormState { get; private set; }
     public bool IsSmall => CurrentFormState != null && CurrentFormState.IsSmall;
@@ -144,6 +149,28 @@ public sealed class MarioPlayerController : MonoBehaviour
             return;
 
         CurrentFormState.TakeHit();
+    }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        if (!isActiveAndEnabled)
+            return;
+
+        EnemyController enemy = collision.collider.GetComponentInParent<EnemyController>();
+        if (enemy == null || !enemy.isActiveAndEnabled || enemy.IsDefeated || enemy.IsStopped)
+            return;
+
+        bool verticalContact = false;
+        for (int i = 0; i < collision.contactCount; i++)
+        {
+            if (Mathf.Abs(collision.GetContact(i).normal.y) > MinimumStompNormalY)
+                verticalContact = true;
+        }
+
+        bool stomp = PrePhysicsVerticalSpeed < -MinimumStompDownwardSpeed && verticalContact &&
+            capsule.bounds.min.y >= enemy.Hitbox.bounds.max.y - StompHeightTolerance;
+        EnemyContactType contactType = stomp ? EnemyContactType.Stomp : EnemyContactType.Touch;
+        EnemyContact?.Invoke(this, enemy, contactType);
     }
 
     public void GrowToLargeForm()

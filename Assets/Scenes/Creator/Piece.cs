@@ -13,7 +13,8 @@ public class Piece
     public GameObject gameObject;
     [UnityEngine.Serialization.FormerlySerializedAs("thumbnail")]
     public Texture2D image;
-    public bool is_contaiable; //if it can be contained inside the ? block
+    public bool is_containable; //if it can be contained inside the ? block
+    public QuestionBlockContent contentType;
 
     public bool IsQuestionBlock()
     {

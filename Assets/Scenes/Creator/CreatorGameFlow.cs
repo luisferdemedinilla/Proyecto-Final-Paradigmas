@@ -13,6 +13,7 @@ public sealed class CreatorGameFlow : MonoBehaviour
     RectTransform canvas, page;
     GameObject world;
     Camera gameCamera;
+    private int levelWidth;
     MarioPlayerController player;
     LevelInformation currentLevel;
     TextMeshProUGUI status;
@@ -161,13 +162,20 @@ public sealed class CreatorGameFlow : MonoBehaviour
         ClearWorld(); Page(false); creator.CanvasObject.SetActive(false); finished = false; coins = 0;
         world = new GameObject("PlayableLevel"); world.SetActive(false);
         var board = new CreatorBoard(creator.pieces); board.Load(currentLevel);
+        levelWidth = CreatorBoard.Columns;
         foreach(var p in board.Placements)
         {
+            levelWidth = Mathf.Max(levelWidth, p.column + 1);
             var def = board.Definition(p);
-            var instance = Instantiate(def.gameObject, new Vector3(p.column+.5f,p.row,0), Quaternion.identity,world.transform);
+            GameObject prefab = CreatorExtras.PrefabFor(def, p.content);
+            var instance = Instantiate(prefab, new Vector3(p.column+.5f,p.row,0), Quaternion.identity,world.transform);
             instance.name = def.label+"_"+p.column+"_"+p.row;
             if(def.category==Category.Blocks)
             {
+                if (p.content == QuestionBlockContent.Coin && instance.TryGetComponent(out QuestionBlock block))
+                {
+                    StartCoroutine(WatchCoin(block));
+                }
                 var box = instance.GetComponent<BoxCollider>();
                 instance.transform.localScale = new Vector3(1f/box.size.x,1f/box.size.y,1f/box.size.z);
                 instance.transform.position += new Vector3(p.column+.5f,p.row+.5f,0)-instance.transform.TransformPoint(box.center);
@@ -223,7 +231,7 @@ public sealed class CreatorGameFlow : MonoBehaviour
             if(def.category==Category.Characters) player = instance.GetComponent<MarioPlayerController>();
             var coin = instance.GetComponent<CollectibleCoin>();
             if(coin!=null) instance.transform.position += Vector3.up*.5f;
-            if(coin!=null) coin.CollectedBy += _=> { coins++; UpdateStatus(); };
+            RegisterCoin(instance);
         }
         if(player==null) { ShowLibrary(pageIndex); status.text = "El personaje no tiene un controlador jugable."; return; }
         foreach(var enemy in world.GetComponentsInChildren<GoombaEnemy>(true))
@@ -235,12 +243,45 @@ public sealed class CreatorGameFlow : MonoBehaviour
         gameCamera = cameraObject.GetComponent<Camera>(); gameCamera.depth = 10;
         gameCamera.clearFlags = CameraClearFlags.SolidColor; gameCamera.backgroundColor = new Color(.55f,.78f,.94f);
         gameCamera.orthographic = true; gameCamera.orthographicSize = 5;
-        gameCamera.transform.position = new Vector3(player.transform.position.x+3,4,-25);
+        FollowPlayer();
         Button(page,"Niveles",.02f,.9f,.12f,.07f,()=>ShowLibrary(pageIndex));
         status = Text(page,"",.16f,.9f,.67f,.07f,24); UpdateStatus();
         Text(page,"A / D: moverse    W / Espacio: saltar    S: agacharse    Esc: niveles",.06f,.015f,.88f,.05f,20);
         playing = true;
     }
+    System.Collections.IEnumerator WatchCoin(QuestionBlock block)
+    {
+        while (block != null && !block.IsEmpty)
+        {
+            yield return null;
+        }
+
+        if (block != null && block.SpawnedContent != null)
+        {
+            RegisterCoin(block.SpawnedContent);
+        }
+    }
+
+    void RegisterCoin(GameObject item)
+    {
+        if (item.TryGetComponent(out CollectibleCoin coin))
+        {
+            if (coin.Collected)
+            {
+                coins++;
+                UpdateStatus();
+                return;
+            }
+            coin.CollectedBy += CountCoin;
+        }
+    }
+
+    void CountCoin(MarioPlayerController collector)
+    {
+        coins++;
+        UpdateStatus();
+    }
+
     void UpdateStatus() { if(status!=null) status.text = currentLevel.name+"   ·   Monedas: "+coins; }
     public void Finish(bool won)
     {
@@ -262,8 +303,15 @@ public sealed class CreatorGameFlow : MonoBehaviour
     void LateUpdate()
     {
         if(!playing || player==null || gameCamera==null) return;
+        FollowPlayer();
+    }
+
+    private void FollowPlayer()
+    {
         var pos = player.transform.position;
-        gameCamera.transform.position = new Vector3(Mathf.Clamp(pos.x+3,7,23),Mathf.Max(4,pos.y+1),-25);
+        float rightLimit = levelWidth - gameCamera.orthographicSize;
+        float cameraX = Mathf.Clamp(pos.x + 3, 7, rightLimit);
+        gameCamera.transform.position = new Vector3(cameraX, Mathf.Max(4, pos.y + 1), -25);
     }
 }
 

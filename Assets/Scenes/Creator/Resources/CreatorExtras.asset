@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7b05416e8494f6e8fe9a6e7c7200351, type: 3}
+  m_Name: CreatorExtras
+  questionBlock: {fileID: 537744742900268419, guid: 95d0754932f06c84e864a87d46496fd6, type: 3}
+  items:
+  - id: 911f01458ab267e46b5fdb3d985ca5e6
+    label: Moneda
+    category: 3
+    gameObject: {fileID: 855399003298489467, guid: 911f01458ab267e46b5fdb3d985ca5e6, type: 3}
+    image: {fileID: 2800000, guid: 7c40d78073370574dbe68e306739a4e7, type: 3}
+    is_containable: 1
+    contentType: 0
+  - id: 996cf423e27b5df4da1eb110c2dc5a6c
+    label: Seta
+    category: 3
+    gameObject: {fileID: 8561134496870072202, guid: 996cf423e27b5df4da1eb110c2dc5a6c, type: 3}
+    image: {fileID: 2800000, guid: 643a8caa0fb5b324ab08d3afa92ea871, type: 3}
+    is_containable: 1
+    contentType: 1
+  - id: abd40287c3b6357479f8f2fb0fd9fae8
+    label: Flor de fuego
+    category: 3
+    gameObject: {fileID: 3037469995231547446, guid: abd40287c3b6357479f8f2fb0fd9fae8, type: 3}
+    image: {fileID: 2800000, guid: 7e69dcc019b1c8b4abed746741243409, type: 3}
+    is_containable: 1
+    contentType: 2

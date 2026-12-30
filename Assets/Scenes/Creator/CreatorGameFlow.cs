@@ -17,6 +17,7 @@ public sealed class CreatorGameFlow : MonoBehaviour
     MarioPlayerController player;
     LevelInformation currentLevel;
     TextMeshProUGUI status;
+    private TextMeshProUGUI coinCount;
     bool playing, finished;
     int coins, pageIndex;
     const int PageSize = 6;
@@ -245,7 +246,7 @@ public sealed class CreatorGameFlow : MonoBehaviour
         gameCamera.orthographic = true; gameCamera.orthographicSize = 5;
         FollowPlayer();
         Button(page,"Niveles",.02f,.9f,.12f,.07f,()=>ShowLibrary(pageIndex));
-        status = Text(page,"",.16f,.9f,.67f,.07f,24); UpdateStatus();
+        CreateCoinCounter();
         Text(page,"A / D: moverse    W / Espacio: saltar    S: agacharse    Esc: niveles",.06f,.015f,.88f,.05f,20);
         playing = true;
     }
@@ -269,20 +270,47 @@ public sealed class CreatorGameFlow : MonoBehaviour
             if (coin.Collected)
             {
                 coins++;
-                UpdateStatus();
+                UpdateCoinCounter();
                 return;
             }
             coin.CollectedBy += CountCoin;
         }
     }
 
-    void CountCoin(MarioPlayerController collector)
+    void CountCoin(MarioPlayerController collector)  // We add coins
     {
         coins++;
-        UpdateStatus();
+        UpdateCoinCounter();
     }
 
-    void UpdateStatus() { if(status!=null) status.text = currentLevel.name+"   ·   Monedas: "+coins; }
+    private void CreateCoinCounter()
+    {
+        RectTransform counter = Rect("CoinCounter", page, 1, 1, 0, 0);
+        counter.pivot = Vector2.one;
+        counter.sizeDelta = new Vector2(150, 60);
+        counter.anchoredPosition = new Vector2(-24, -24);
+
+        RectTransform icon = Rect("Coin", counter, 0, 0.1f, 0, 0.8f);
+        icon.sizeDelta = new Vector2(48, 0);
+        icon.anchoredPosition = new Vector2(24, 0);
+
+        UnityEngine.UI.RawImage coin = icon.gameObject.AddComponent<UnityEngine.UI.RawImage>();
+        coin.texture = creator.GetExtra(QuestionBlockContent.Coin).image;
+        coin.raycastTarget = false;
+
+        coinCount = Text(counter, "", 0.38f, 0, 0.62f, 1, 40);
+        coinCount.color = Color.white;
+        coinCount.alignment = TextAlignmentOptions.MidlineLeft;
+        UpdateCoinCounter();
+    }
+
+    private void UpdateCoinCounter()
+    {
+        if (coinCount != null)
+        {
+            coinCount.text = coins.ToString();
+        }
+    }
     public void Finish(bool won)
     {
         if(!playing || finished) return;

@@ -61,7 +61,8 @@ public sealed class CreatorScreen : MonoBehaviour
             InitializeModel();
         }
 
-        EnsureExtrasUI();
+        RefreshCategory("ENEMIGOS", Category.Enemies);
+        RefreshCategory("EXTRAS", Category.Extras);
         EnsureGridLines();
         EnsureStorageUI();
         ConnectButtons();
@@ -724,11 +725,11 @@ public sealed class CreatorScreen : MonoBehaviour
         }
     }
 
-    private void EnsureExtrasUI()
+    private void RefreshCategory(string panelName, Category category)
     {
-        Transform panel = canvasRoot.Find("EXTRAS");
+        Transform panel = canvasRoot.Find(panelName);
 
-        // Rebuild the list of extra buttons in the same order as the catalog
+        // Rebuild the buttons in the same order as the catalog
         for (int i = cards.Count - 1; i >= 0; i--)
         {
             if (cards[i].transform.parent == panel)
@@ -745,7 +746,7 @@ public sealed class CreatorScreen : MonoBehaviour
             }
         }
 
-        CreateCards(panel, Category.Extras);
+        CreateCards(panel, category);
     }
 
     private void CreateCards(Transform panel, Category category)

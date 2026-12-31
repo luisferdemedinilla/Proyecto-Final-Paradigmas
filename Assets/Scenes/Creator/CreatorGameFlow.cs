@@ -206,7 +206,7 @@ public sealed class CreatorGameFlow : MonoBehaviour
                 var goal = instance.GetComponent<FlagGoal>();
                 goal.Grabbed += _ =>
                 {
-                    foreach(var enemy in world.GetComponentsInChildren<GoombaEnemy>()) enemy.SetStopped(true);
+                    StopEnemies();
                 };
                 goal.Completed += () => Finish(true);
             }
@@ -235,8 +235,11 @@ public sealed class CreatorGameFlow : MonoBehaviour
             RegisterCoin(instance);
         }
         if(player==null) { ShowLibrary(pageIndex); status.text = "El personaje no tiene un controlador jugable."; return; }
-        foreach(var enemy in world.GetComponentsInChildren<GoombaEnemy>(true))
-            enemy.Configure(player,enemy.transform.position.x-3,enemy.transform.position.x+3);
+        foreach (EnemyController enemy in world.GetComponentsInChildren<EnemyController>(true))
+        {
+            float startX = enemy.transform.position.x;
+            enemy.Configure(player, startX - 3, startX + 3);
+        }
         player.Damaged += ()=>Finish(false);
         player.AllowManualRespawn = false;
         world.SetActive(true);
@@ -311,13 +314,21 @@ public sealed class CreatorGameFlow : MonoBehaviour
             coinCount.text = coins.ToString();
         }
     }
+    private void StopEnemies()
+    {
+        foreach (EnemyController enemy in world.GetComponentsInChildren<EnemyController>())
+        {
+            enemy.SetStopped(true);
+        }
+    }
+
     public void Finish(bool won)
     {
         if(!playing || finished) return;
         finished = true; player.enabled = false;
         var body = player.GetComponent<Rigidbody>(); body.linearVelocity = Vector3.zero; body.isKinematic = true;
         if(!won) player.GetComponent<Animator>().speed = 0;
-        foreach(var enemy in world.GetComponentsInChildren<GoombaEnemy>()) enemy.SetStopped(true);
+        StopEnemies();
         Text(page,won ? "¡Nivel completado!" : "Has perdido",.2f,.49f,.6f,.15f,56);
         Button(page,"Volver a intentar",.35f,.34f,.3f,.1f,StartLevel);
     }

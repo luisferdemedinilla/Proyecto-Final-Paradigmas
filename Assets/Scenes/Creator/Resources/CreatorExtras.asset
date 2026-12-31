@@ -13,6 +13,12 @@ MonoBehaviour:
   m_Name: CreatorExtras
   questionBlock: {fileID: 537744742900268419, guid: 95d0754932f06c84e864a87d46496fd6, type: 3}
   items:
+  - id: 15db4c47a5038d44e8d2100ac7aad8b1
+    label: Koopa
+    category: 2
+    gameObject: {fileID: 898974699558387618, guid: 15db4c47a5038d44e8d2100ac7aad8b1, type: 3}
+    image: {fileID: 2800000, guid: 23fb845cf6ac4859bff2a556d33de557, type: 3}
+    is_containable: 0
   - id: 911f01458ab267e46b5fdb3d985ca5e6
     label: Moneda
     category: 3
@@ -34,3 +40,10 @@ MonoBehaviour:
     image: {fileID: 2800000, guid: 7e69dcc019b1c8b4abed746741243409, type: 3}
     is_containable: 1
     contentType: 2
+  - id: b2f6a5c8a9732fe4fb4bdff0a5ccd526
+    label: Estrella
+    category: 3
+    gameObject: {fileID: 2715380010002716950, guid: b2f6a5c8a9732fe4fb4bdff0a5ccd526, type: 3}
+    image: {fileID: 2800000, guid: 4129c387f82e444289d3b2b062b2a1ce, type: 3}
+    is_containable: 1
+    contentType: 3

@@ -23,9 +23,16 @@ public class CreatorExtras : ScriptableObject
         foreach (Piece item in catalog.items)
         {
             bool found = false;
-            // Replace an existing extra instead of adding it twice
+            // Keep enemies before extras so the buttons match the catalog
             for (int i = 0; i < pieces.Count; i++)
             {
+                if (item.category == Category.Enemies && pieces[i].category == Category.Extras)
+                {
+                    pieces.Insert(i, item);
+                    found = true;
+                    break;
+                }
+
                 if (pieces[i].id == item.id)
                 {
                     pieces[i] = item;
@@ -53,6 +60,11 @@ public class CreatorExtras : ScriptableObject
             if (content == QuestionBlockContent.FireFlower)
             {
                 return Resources.Load<GameObject>("CreatorBlockFireFlower");
+            }
+
+            if (content == QuestionBlockContent.Star)
+            {
+                return Resources.Load<GameObject>("CreatorBlockStar");
             }
         }
 

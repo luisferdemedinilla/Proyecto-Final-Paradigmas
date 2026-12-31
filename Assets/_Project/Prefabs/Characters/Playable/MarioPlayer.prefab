@@ -46,6 +46,7 @@ GameObject:
   - component: {fileID: 3791086261995394265}
   - component: {fileID: 3662439839651607041}
   - component: {fileID: 7262012886819923427}
+  - component: {fileID: 1285205380357758469}
   m_Layer: 0
   m_Name: MarioPlayer
   m_TagString: Untagged
@@ -306,6 +307,19 @@ MonoBehaviour:
   - {fileID: 6335471143933315773}
   - {fileID: 6318442990442590332}
   fireTexture: {fileID: 2800000, guid: 361e9debf6e81e04a8539e5390f79be9, type: 3}
+--- !u!114 &1285205380357758469
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1957302976344249471}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a48ba470d63c22847a19ac4a2ed82efa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StarPower
+  rainbowCyclesPerSecond: 1.5
 --- !u!1 &8129978469295489320
 GameObject:
   m_ObjectHideFlags: 0

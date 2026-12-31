@@ -76,7 +76,10 @@ public abstract class EnemyController : MonoBehaviour, ILevelResettable
         if (enemy != this || !isActiveAndEnabled || IsDefeated || stopped)
             return;
 
-        OnPlayerContact(player, contactType);
+        if (contactType == EnemyContactType.Star)
+            Defeat();
+        else
+            OnPlayerContact(player, contactType);
     }
 
     protected abstract void OnPlayerContact(MarioPlayerController player, EnemyContactType contactType);
@@ -190,6 +193,8 @@ public abstract class EnemyController : MonoBehaviour, ILevelResettable
         if (!IsDefeated)
             ChangeState(new DefeatedState());
     }
+
+    internal virtual void UpdateDefeatVisual(float elapsed) { }
 
     public void SetStopped(bool value)
     {

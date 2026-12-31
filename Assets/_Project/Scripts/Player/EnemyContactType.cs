@@ -1,5 +1,6 @@
 public enum EnemyContactType
 {
     Touch,
-    Stomp
+    Stomp,
+    Star
 }

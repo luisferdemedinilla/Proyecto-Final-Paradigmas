@@ -13,6 +13,8 @@ public sealed class KoopaEnemy : EnemyController
     const float StompBounceSpeed = 6.5f;
     const float MinimumWallNormalX = 0.6f;
     const float ClearanceInset = 0.02f;
+    const float DefeatPoseHoldDuration = 0.1f;
+    const float DefeatHopHeight = 0.4f;
 
     [Header("Modelos")]
     [SerializeField] GameObject walkingModel;
@@ -30,6 +32,10 @@ public sealed class KoopaEnemy : EnemyController
     [SerializeField, Min(0.01f)] float recoveryDuration = 0.4f;
     [SerializeField, HideInInspector] float shellTransitionClipLength;
     [SerializeField, HideInInspector] float recoveryClipLength;
+    [Header("Derrota")]
+    [SerializeField, Min(0.1f)] float defeatAnimationDuration = 0.7f;
+    [SerializeField, HideInInspector] float defeatClipLength;
+    [SerializeField, HideInInspector] float shellVisualCenterHeight;
 
     readonly Collider[] clearanceHits = new Collider[ClearanceHitCapacity];
     readonly Dictionary<MarioPlayerController, PlayerContact> playerContacts = new Dictionary<MarioPlayerController, PlayerContact>();
@@ -37,6 +43,7 @@ public sealed class KoopaEnemy : EnemyController
     Vector3 walkingColliderCenter;
     SphereCollider footCollider;
     Quaternion shellRestRotation;
+    Vector3 shellRestPosition;
     MarioPlayerController lastKicker;
     float kickProtectionUntil;
     float shellTransitionRemaining;
@@ -61,6 +68,7 @@ public sealed class KoopaEnemy : EnemyController
         walkingColliderCenter = collider.center;
         footCollider = GetComponent<SphereCollider>();
         shellRestRotation = shellModel.localRotation;
+        shellRestPosition = shellModel.localPosition;
         base.Awake();
     }
 
@@ -115,8 +123,26 @@ public sealed class KoopaEnemy : EnemyController
 
     public override void Defeat()
     {
+        if (IsDefeated)
+            return;
+
         footCollider.enabled = false;
-        base.Defeat();
+        ClearPlayerContacts();
+        Animator.SetFloat("DefeatSpeed", defeatClipLength / defeatAnimationDuration);
+        ChangeState(new DefeatedState(defeatAnimationDuration + DefeatPoseHoldDuration));
+    }
+
+    internal override void UpdateDefeatVisual(float elapsed)
+    {
+        if (!shellModel.gameObject.activeSelf)
+            return;
+
+        float progress = Mathf.Clamp01(elapsed / defeatAnimationDuration);
+        Quaternion flip = Quaternion.AngleAxis(Mathf.SmoothStep(0f, 180f, progress), Vector3.right);
+        Vector3 center = Vector3.up * shellVisualCenterHeight;
+        Vector3 hop = Vector3.up * (DefeatHopHeight * Mathf.Sin(Mathf.PI * progress));
+        shellModel.localRotation = flip * shellRestRotation;
+        shellModel.localPosition = shellRestPosition + center - flip * center + hop;
     }
 
     void KickAwayFrom(MarioPlayerController player)
@@ -134,6 +160,7 @@ public sealed class KoopaEnemy : EnemyController
         walkingModel.SetActive(true);
         shellModel.gameObject.SetActive(false);
         shellModel.localRotation = shellRestRotation;
+        shellModel.localPosition = shellRestPosition;
         shellTransitionRemaining = 0f;
         lastKicker = null;
         kickProtectionUntil = 0f;

@@ -171,6 +171,9 @@ MonoBehaviour:
   recoveryDuration: 0.4
   shellTransitionClipLength: 0.73333335
   recoveryClipLength: 1.3000001
+  defeatAnimationDuration: 0.7
+  defeatClipLength: 1.0666667
+  shellVisualCenterHeight: 0.3138797
 --- !u!135 &6687063400893651196
 SphereCollider:
   m_ObjectHideFlags: 0

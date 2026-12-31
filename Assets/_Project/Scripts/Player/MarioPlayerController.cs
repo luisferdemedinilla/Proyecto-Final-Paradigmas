@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Rigidbody),typeof(CapsuleCollider),typeof(Animator))]
+[RequireComponent(typeof(StarPower))]
 public sealed class MarioPlayerController : MonoBehaviour
 {
     const float MinimumStompNormalY = 0.55f;
@@ -122,6 +123,8 @@ public sealed class MarioPlayerController : MonoBehaviour
     public IPlayerFormState CurrentFormState { get; private set; }
     public bool IsSmall => CurrentFormState != null && CurrentFormState.IsSmall;
     public bool CanShoot => CurrentFormState != null && CurrentFormState.CanShoot;
+    StarPower starPower;
+    public bool IsStarInvincible => starPower != null && starPower.IsActive;
     internal NormalState NormalForm { get; private set; }
     internal SmallState SmallForm { get; private set; }
     internal FireState FireForm { get; private set; }
@@ -145,7 +148,7 @@ public sealed class MarioPlayerController : MonoBehaviour
 
     public void TakeHit()
     {
-        if (Time.time < invulnerableUntil)
+        if (IsStarInvincible || Time.time < invulnerableUntil)
             return;
 
         CurrentFormState.TakeHit();
@@ -153,12 +156,29 @@ public sealed class MarioPlayerController : MonoBehaviour
 
     void OnCollisionEnter(Collision collision)
     {
+        NotifyEnemyContact(collision);
+    }
+
+    void OnCollisionStay(Collision collision)
+    {
+        if (IsStarInvincible)
+            NotifyEnemyContact(collision);
+    }
+
+    void NotifyEnemyContact(Collision collision)
+    {
         if (!isActiveAndEnabled)
             return;
 
         EnemyController enemy = collision.collider.GetComponentInParent<EnemyController>();
         if (enemy == null || !enemy.isActiveAndEnabled || enemy.IsDefeated || enemy.IsStopped)
             return;
+
+        if (IsStarInvincible)
+        {
+            EnemyContact?.Invoke(this, enemy, EnemyContactType.Star);
+            return;
+        }
 
         bool verticalContact = false;
         for (int i = 0; i < collision.contactCount; i++)
@@ -176,6 +196,11 @@ public sealed class MarioPlayerController : MonoBehaviour
     public void GrowToLargeForm()
     {
         CurrentFormState.CollectMushroom();
+    }
+
+    public void ActivateStar(float duration)
+    {
+        starPower.Activate(duration);
     }
 
     public bool TryGainFirePower(FireFlower flower)
@@ -263,6 +288,7 @@ public sealed class MarioPlayerController : MonoBehaviour
         capsule=GetComponent<CapsuleCollider>();
 
         animator=GetComponent<Animator>();
+        starPower = GetComponent<StarPower>();
 
         if(visual==null) visual=transform.Find("Visual");
 
@@ -677,6 +703,7 @@ public sealed class MarioPlayerController : MonoBehaviour
         CancelPound();
         ResetAirSpin();
         ResetCollectedPowerUps();
+        starPower.ResetForLevel();
         ChangeFormState(NormalForm);
         NormalForm.Enter();
         invulnerableUntil = 0f;
@@ -697,6 +724,7 @@ public sealed class MarioPlayerController : MonoBehaviour
     }
     void OnDisable()
     {
+        starPower?.ResetForLevel();
         CancelPound();
 
         ResetAirSpin();

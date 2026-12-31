@@ -13,9 +13,11 @@ public sealed class CreatorGameFlow : MonoBehaviour
     RectTransform canvas, page;
     GameObject world;
     Camera gameCamera;
+    private int levelWidth;
     MarioPlayerController player;
     LevelInformation currentLevel;
     TextMeshProUGUI status;
+    private TextMeshProUGUI coinCount;
     bool playing, finished;
     int coins, pageIndex;
     const int PageSize = 6;
@@ -65,7 +67,12 @@ public sealed class CreatorGameFlow : MonoBehaviour
     void ClearWorld()
     {
         playing = false; player = null;
-        if(world != null) { world.SetActive(false); Destroy(world); }
+        if(world != null)
+        {
+            foreach(var block in world.GetComponentsInChildren<QuestionBlock>(true))
+                if(block.SpawnedContent != null) Destroy(block.SpawnedContent);
+            world.SetActive(false); Destroy(world);
+        }
         if(gameCamera != null) { gameCamera.gameObject.SetActive(false); Destroy(gameCamera.gameObject); }
     }
     public void ShowHome()
@@ -140,7 +147,7 @@ public sealed class CreatorGameFlow : MonoBehaviour
     {
         try
         {
-            var data = JsonUtility.FromJson<LevelInformation>(File.ReadAllText(path));
+            var data = CreatorScreen.ReadLevel(File.ReadAllText(path));
             var board = new CreatorBoard(creator.pieces);
             if(!board.Load(data)) { status.text = "Este archivo no contiene un nivel compatible."; return; }
             if(board.GetStart()==null) { status.text = "Este nivel necesita un personaje. Añádelo desde el creador."; return; }
@@ -156,12 +163,54 @@ public sealed class CreatorGameFlow : MonoBehaviour
         ClearWorld(); Page(false); creator.CanvasObject.SetActive(false); finished = false; coins = 0;
         world = new GameObject("PlayableLevel"); world.SetActive(false);
         var board = new CreatorBoard(creator.pieces); board.Load(currentLevel);
+        levelWidth = CreatorBoard.Columns;
         foreach(var p in board.Placements)
         {
+            levelWidth = Mathf.Max(levelWidth, p.column + 1);
             var def = board.Definition(p);
-            var instance = Instantiate(def.gameObject, new Vector3(p.column+.5f,p.row,0), Quaternion.identity,world.transform);
+            GameObject prefab = CreatorExtras.PrefabFor(def, p.content);
+            var instance = Instantiate(prefab, new Vector3(p.column+.5f,p.row,0), Quaternion.identity,world.transform);
             instance.name = def.label+"_"+p.column+"_"+p.row;
-            if(def.category==Category.Blocks || def.isGoal)
+            if(def.category==Category.Blocks)
+            {
+                if (p.content == QuestionBlockContent.Coin && instance.TryGetComponent(out QuestionBlock block))
+                {
+                    StartCoroutine(WatchCoin(block));
+                }
+                var box = instance.GetComponent<BoxCollider>();
+                instance.transform.localScale = new Vector3(1f/box.size.x,1f/box.size.y,1f/box.size.z);
+                instance.transform.position += new Vector3(p.column+.5f,p.row+.5f,0)-instance.transform.TransformPoint(box.center);
+            }
+            else if(def.isGoal && instance.GetComponent<FlagGoal>() != null)
+            {
+                var renderers = instance.GetComponentsInChildren<Renderer>(true);
+                var bounds = new Bounds();
+                bool first = true;
+                foreach(var renderer in renderers)
+                {
+                    var local = renderer.localBounds;
+                    for(int i=0;i<8;i++)
+                    {
+                        var corner = local.center + Vector3.Scale(local.extents,new Vector3((i&1)==0?-1:1,(i&2)==0?-1:1,(i&4)==0?-1:1));
+                        var point = instance.transform.InverseTransformPoint(renderer.transform.TransformPoint(corner));
+                        if(first) { bounds = new Bounds(point,Vector3.zero); first = false; }
+                        else bounds.Encapsulate(point);
+                    }
+                }
+                if(!first && bounds.size.y > .001f)
+                {
+                    float scale = board.Height(def)/bounds.size.y;
+                    instance.transform.localScale = Vector3.one*scale;
+                    instance.transform.position -= Vector3.up*(bounds.min.y*scale);
+                }
+                var goal = instance.GetComponent<FlagGoal>();
+                goal.Grabbed += _ =>
+                {
+                    foreach(var enemy in world.GetComponentsInChildren<GoombaEnemy>()) enemy.SetStopped(true);
+                };
+                goal.Completed += () => Finish(true);
+            }
+            else if(def.isGoal)
             {
                 // Imported props have different pivots/scales. Fit visuals to a cell, keep physics exact.
                 foreach(var collider in instance.GetComponentsInChildren<Collider>()) collider.enabled = false;
@@ -182,7 +231,8 @@ public sealed class CreatorGameFlow : MonoBehaviour
             }
             if(def.category==Category.Characters) player = instance.GetComponent<MarioPlayerController>();
             var coin = instance.GetComponent<CollectibleCoin>();
-            if(coin!=null) coin.CollectedBy += _=> { coins++; UpdateStatus(); };
+            if(coin!=null) instance.transform.position += Vector3.up*.5f;
+            RegisterCoin(instance);
         }
         if(player==null) { ShowLibrary(pageIndex); status.text = "El personaje no tiene un controlador jugable."; return; }
         foreach(var enemy in world.GetComponentsInChildren<GoombaEnemy>(true))
@@ -194,19 +244,79 @@ public sealed class CreatorGameFlow : MonoBehaviour
         gameCamera = cameraObject.GetComponent<Camera>(); gameCamera.depth = 10;
         gameCamera.clearFlags = CameraClearFlags.SolidColor; gameCamera.backgroundColor = new Color(.55f,.78f,.94f);
         gameCamera.orthographic = true; gameCamera.orthographicSize = 5;
-        gameCamera.transform.position = new Vector3(player.transform.position.x+3,4,-25);
+        FollowPlayer();
         Button(page,"Niveles",.02f,.9f,.12f,.07f,()=>ShowLibrary(pageIndex));
-        status = Text(page,"",.16f,.9f,.67f,.07f,24); UpdateStatus();
+        CreateCoinCounter();
         Text(page,"A / D: moverse    W / Espacio: saltar    S: agacharse    Esc: niveles",.06f,.015f,.88f,.05f,20);
         playing = true;
     }
-    void UpdateStatus() { if(status!=null) status.text = currentLevel.name+"   ·   Monedas: "+coins; }
+    System.Collections.IEnumerator WatchCoin(QuestionBlock block)
+    {
+        while (block != null && !block.IsEmpty)
+        {
+            yield return null;
+        }
+
+        if (block != null && block.SpawnedContent != null)
+        {
+            RegisterCoin(block.SpawnedContent);
+        }
+    }
+
+    void RegisterCoin(GameObject item)
+    {
+        if (item.TryGetComponent(out CollectibleCoin coin))
+        {
+            if (coin.Collected)
+            {
+                coins++;
+                UpdateCoinCounter();
+                return;
+            }
+            coin.CollectedBy += CountCoin;
+        }
+    }
+
+    void CountCoin(MarioPlayerController collector)  // We add coins
+    {
+        coins++;
+        UpdateCoinCounter();
+    }
+
+    private void CreateCoinCounter()
+    {
+        RectTransform counter = Rect("CoinCounter", page, 1, 1, 0, 0);
+        counter.pivot = Vector2.one;
+        counter.sizeDelta = new Vector2(150, 60);
+        counter.anchoredPosition = new Vector2(-24, -24);
+
+        RectTransform icon = Rect("Coin", counter, 0, 0.1f, 0, 0.8f);
+        icon.sizeDelta = new Vector2(48, 0);
+        icon.anchoredPosition = new Vector2(24, 0);
+
+        UnityEngine.UI.RawImage coin = icon.gameObject.AddComponent<UnityEngine.UI.RawImage>();
+        coin.texture = creator.GetExtra(QuestionBlockContent.Coin).image;
+        coin.raycastTarget = false;
+
+        coinCount = Text(counter, "", 0.38f, 0, 0.62f, 1, 40);
+        coinCount.color = Color.white;
+        coinCount.alignment = TextAlignmentOptions.MidlineLeft;
+        UpdateCoinCounter();
+    }
+
+    private void UpdateCoinCounter()
+    {
+        if (coinCount != null)
+        {
+            coinCount.text = coins.ToString();
+        }
+    }
     public void Finish(bool won)
     {
         if(!playing || finished) return;
         finished = true; player.enabled = false;
         var body = player.GetComponent<Rigidbody>(); body.linearVelocity = Vector3.zero; body.isKinematic = true;
-        player.GetComponent<Animator>().speed = 0;
+        if(!won) player.GetComponent<Animator>().speed = 0;
         foreach(var enemy in world.GetComponentsInChildren<GoombaEnemy>()) enemy.SetStopped(true);
         Text(page,won ? "¡Nivel completado!" : "Has perdido",.2f,.49f,.6f,.15f,56);
         Button(page,"Volver a intentar",.35f,.34f,.3f,.1f,StartLevel);
@@ -221,8 +331,15 @@ public sealed class CreatorGameFlow : MonoBehaviour
     void LateUpdate()
     {
         if(!playing || player==null || gameCamera==null) return;
+        FollowPlayer();
+    }
+
+    private void FollowPlayer()
+    {
         var pos = player.transform.position;
-        gameCamera.transform.position = new Vector3(Mathf.Clamp(pos.x+3,7,23),Mathf.Max(4,pos.y+1),-25);
+        float rightLimit = levelWidth - gameCamera.orthographicSize;
+        float cameraX = Mathf.Clamp(pos.x + 3, 7, rightLimit);
+        gameCamera.transform.position = new Vector3(cameraX, Mathf.Max(4, pos.y + 1), -25);
     }
 }
 

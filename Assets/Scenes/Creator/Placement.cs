@@ -8,5 +8,6 @@ public class Placement
     public string pieceId;
     public int column;
     public int row;
+    public QuestionBlockContent content = QuestionBlockContent.Coin;
 
 }

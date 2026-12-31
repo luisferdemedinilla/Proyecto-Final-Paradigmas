@@ -33,7 +33,37 @@ public static class CreatorSetup
         var saved=JsonUtility.FromJson<LevelInformation>(JsonUtility.ToJson(board.Export()));
         var restored=new CreatorBoard(screen.pieces);
         Check(restored.Load(saved) && restored.Placements.Count==board.Placements.Count,"Save roundtrip");        
+        ValidateQuestionBlocks(screen);
         return "PASS: 7 rows, two-cell character, top edge, erase, overlap, undo, unique spawn and goal, repeats, JSON and legacy migration.";
+    }
+
+    public static void ValidateQuestionBlocks(CreatorScreen screen)
+    {
+        var pieces = screen.pieces.ToList();
+        CreatorExtras.Configure(pieces);
+        var board = new CreatorBoard(pieces);
+        Piece box = pieces.Single(piece => piece.IsQuestionBlock());
+        board.Place(box.id, 0, 0);
+        board.Place(box.id, 1, 0);
+        var changes = new[] { QuestionBlockContent.Mushroom, QuestionBlockContent.FireFlower, QuestionBlockContent.Coin };
+        foreach (QuestionBlockContent content in changes)
+        {
+            Piece extra = pieces.Single(piece => piece.is_containable && piece.contentType == content);
+            if (extra.image == null || extra.gameObject == null)
+            {
+                throw new Exception("Missing asset for " + content);
+            }
+
+            board.Place(extra.id, 0, 0);
+            string json = JsonUtility.ToJson(board.Export());
+            board.Load(CreatorScreen.ReadLevel(json));
+            Placement target = board.Position(0, 0);
+            if (board.Placements.Count != 2 || target.pieceId != box.id || target.content != content
+                || board.Position(1, 0).content != QuestionBlockContent.Coin)
+            {
+                throw new Exception("Incorrect question block after loading " + content);
+            }
+        }
     }
 }
 
